@@ -47,6 +47,8 @@ def main() -> None:
     src = pd.read_csv(args.input)
     soil = pd.to_numeric(src[args.soil], errors="coerce")
     if args.soil_adc_dry is not None and args.soil_adc_wet is not None:
+        if args.soil_adc_dry == args.soil_adc_wet:
+            raise SystemExit("Nilai --soil-adc-dry dan --soil-adc-wet tidak boleh sama.")
         soil = ((args.soil_adc_dry - soil) * 100.0 / (args.soil_adc_dry - args.soil_adc_wet)).clip(0, 100)
     else:
         soil = soil * args.soil_scale

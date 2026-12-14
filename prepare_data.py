@@ -56,8 +56,14 @@ def load_firebase_json(path: Path) -> pd.DataFrame:
         if not isinstance(val, dict):
             continue
         row = dict(val)
-        row.setdefault("ts", int(key))
+        if "ts" not in row:
+            try:
+                row["ts"] = int(key)
+            except (TypeError, ValueError):
+                continue
         rows.append(row)
+    if not rows:
+        return pd.DataFrame(columns=["timestamp"])
     df = pd.DataFrame(rows).rename(columns={"ts": "timestamp"})
     df["_file"] = path.name
     return df
@@ -72,10 +78,15 @@ def load_raw(raw_dir: Path) -> pd.DataFrame:
     if not frames:
         raise SystemExit(f"Tidak ada file *.csv / *.json di {raw_dir}. "
                          "Salin log microSD (folder /log) atau ekspor Firebase ke sana.")
-    return pd.concat(frames, ignore_index=True)
+    combined = pd.concat(frames, ignore_index=True)
+    if combined.empty:
+        raise SystemExit(f"File di {raw_dir} tidak berisi baris data yang valid.")
+    return combined
 
 
 def adc_to_pct(adc: pd.Series, dry: int, wet: int) -> pd.Series:
+    if dry == wet:
+        raise SystemExit("Nilai --dry dan --wet tidak boleh sama.")
     pct = (dry - adc) * 100.0 / (dry - wet)
     pct = pct.clip(0, 100)
     pct[(adc < ADC_VALID[0]) | (adc > ADC_VALID[1])] = np.nan
