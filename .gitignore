@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+output/
+data/raw/*
+!data/raw/.gitkeep
+data/labeled/
+data/kaggle/
+data/corrections.csv
+
+# OS
+Thumbs.db
+.DS_Store
